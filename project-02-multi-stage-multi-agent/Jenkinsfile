@@ -1,0 +1,36 @@
+pipeline {
+    agent none
+
+    stages {
+        stage('Back-end (Java / Maven)') {
+            agent {
+                docker {
+                    image 'maven:3.9-eclipse-temurin-17'
+                }
+            }
+            steps {
+                sh 'mvn --version'
+                sh 'echo "In production: mvn clean test package"'
+            }
+        }
+
+        stage('Front-end (Node.js / npm)') {
+            agent {
+                docker {
+                    image 'node:20-alpine'
+                }
+            }
+            steps {
+                sh 'node --version'
+                sh 'npm --version'
+                sh 'echo "In production: npm ci && npm run build"'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "Multi-agent build #${BUILD_NUMBER} finished and all temporary containers were destroyed."
+        }
+    }
+}
